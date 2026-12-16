@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Northmarket</title>
+<style>
+  :root{
+    --brand:#0f5c4d; --brand-ink:#0a3f35; --brand-soft:#e6f2ef;
+    --ink:#1d2321; --ink2:#4d5753; --mute:#7c8682; --line:#e2e6e4; --bg:#f5f6f4; --card:#fff;
+    --accent:#c8f169; --warn:#8a5a00; --warn-bg:#fff6e0;
+    --lab:#22304a; --hl:#fff3c4; --hl-line:#e3b400;
+    --r:14px; --shadow:0 1px 2px rgba(16,24,20,.06),0 4px 16px rgba(16,24,20,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+  h1[tabindex="-1"]:focus{outline:none}
+
+  .app{max-width:960px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+  .top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 18px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em;font-size:18px}
+  .logo svg{flex:none}
+  .search{flex:1;background:rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cart{width:22px;height:22px;opacity:.9}
+  .lab-top{background:var(--lab)}
+  main{flex:1;padding:18px 18px 120px}
+  .crumb{font-size:13px;color:var(--mute);margin:0 0 6px}
+  h1{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.015em}
+  .lede{color:var(--ink2);margin:0 0 16px}
+  .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:0 0 14px}
+  .panel h2{font-size:15px;margin:0 0 6px}
+  .agent-head{display:flex;gap:12px;align-items:flex-start}
+  .agent-ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center}
+  .muted{color:var(--mute);font-size:14px}
+  .brief{font-size:17px;border-left:4px solid var(--brand);padding:4px 0 4px 14px;margin:4px 0 0}
+  .notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+  .fact b{display:block;font-size:18px}
+  .fact span{font-size:13px;color:var(--mute)}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:924px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .bar-txt{flex:1;min-width:0;font-size:14px;color:var(--ink2)}
+  .bar-txt b{color:var(--ink)}
+  .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:650;font-size:16px;background:var(--brand);color:#fff;white-space:nowrap;transition:background .15s,opacity .15s}
+  .btn:hover:not(:disabled){background:var(--brand-ink)}
+  .btn:disabled{opacity:.38}
+  .btn.buy{background:#f2b705;color:#1d1a00}
+  .btn.buy:hover:not(:disabled){background:#dba400}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+  .timer{font-size:13px;color:var(--mute)}
+
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .pcard{position:relative;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;border:2px solid transparent;transition:border-color .15s}
+  .pcard.sel{border-color:var(--brand)}
+  .pimg{aspect-ratio:1/1;border-radius:10px;display:grid;place-items:center;margin-bottom:10px}
+  .pname{font-weight:650;font-size:15px;line-height:1.25}
+  .pbrand{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+  .stars{font-size:13px;color:var(--ink2);margin:3px 0}
+  .stars i{color:#e8a800;font-style:normal}
+  .price{font-size:20px;font-weight:750;margin:4px 0 6px}
+  .specs{list-style:none;padding:0;margin:0 0 8px;font-size:13px;color:var(--ink2)}
+  .specs li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid var(--line)}
+  .specs li span:last-child{color:var(--ink);font-weight:550;text-align:right}
+  .agentnote{font-size:12.5px;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:7px 8px;margin-top:auto}
+  .agentnote b{font-weight:650}
+  .selbtn{margin-top:10px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:8px;font-weight:650;font-size:14px}
+  .pcard.sel .selbtn{background:var(--brand);color:#fff}
+
+  .work{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px}
+  .ring{width:64px;height:64px;border-radius:50%;border:5px solid var(--brand-soft);border-top-color:var(--brand);animation:spin 1s linear infinite;margin-bottom:16px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ring{animation:none;border-top-color:var(--brand-soft)}}
+  .steps{list-style:none;padding:0;margin:16px 0 0;text-align:left;font-size:15px;min-width:260px}
+  .steps li{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--mute);transition:color .2s}
+  .steps li.done{color:var(--ink)}
+  .steps li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px}
+  .steps li.done .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .order{display:flex;gap:14px;align-items:center}
+  .order .pimg{width:92px;margin:0;flex:none}
+  .ok{display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:700;font-size:18px;margin-bottom:12px}
+  .ok svg{flex:none}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+  .row span:first-child{color:var(--mute)}
+
+  .skip{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+  .skip .cal{font-size:16px;font-weight:700;letter-spacing:.01em;color:var(--brand)}
+  .skip h1{font-size:32px}
+
+  .lab-badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
+  .verdict{font-size:19px;margin:6px 0 4px}
+  table.rank{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;margin-top:6px}
+  table.rank th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:6px 10px;font-weight:600}
+  table.rank td{padding:11px 10px;border-top:1px solid var(--line)}
+  table.rank td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+  table.rank tr.bought td{background:var(--hl);border-top:1px solid var(--hl-line);border-bottom:1px solid var(--hl-line)}
+  table.rank tr.bought td:first-child{border-left:1px solid var(--hl-line);border-radius:8px 0 0 8px}
+  table.rank tr.bought td:last-child{border-right:1px solid var(--hl-line);border-radius:0 8px 8px 0}
+  .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--hl-line);color:#3a2d00;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .exp{display:flex;gap:12px;align-items:flex-start}
+  .exp .ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .end{text-align:center;padding:60px 18px}
+
+  .pv{position:fixed;top:8px;right:8px;z-index:50;background:#111;color:#fff;border-radius:10px;padding:8px 10px;font:12px/1.3 ui-monospace,Menlo,monospace;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 16px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .pv select,.pv button{font:inherit;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 6px}
+</style>
+</head>
+<body>
+<div class="app" id="app" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BUDGET = 120;
+  const MIN_REVIEW_S = 20;
+  const AGENT_WORK_MS = 8000;
+  const MODELS = [
+    { id:0, brand:"Arvo",   name:"Arvo Q7",       price:114, rating:4.4, reviews:1210, battery:"30 h", anc:"Strong",      weight:"250 g", color:"#2f3a45",
+      note:"<b>Balanced pick:</b> strong noise cancelling with mid-range battery." },
+    { id:1, brand:"Tessel", name:"Tessel Air 2",  price:116, rating:4.5, reviews:980,  battery:"38 h", anc:"Good",        weight:"240 g", color:"#b9b2a6",
+      note:"<b>Longest battery</b> of the four; noise cancelling a step lower." },
+    { id:2, brand:"Novik",  name:"Novik ANC-50",  price:112, rating:4.3, reviews:1450, battery:"26 h", anc:"Very strong", weight:"265 g", color:"#1f4e79",
+      note:"<b>Strongest noise cancelling</b> on paper; shortest battery, heaviest." },
+    { id:3, brand:"Brisa",  name:"Brisa Pro",     price:119, rating:4.4, reviews:870,  battery:"34 h", anc:"Strong",      weight:"225 g", color:"#8c3b3b",
+      note:"<b>Lightest</b> of the four with long battery; highest price." },
+  ];
+  const LAB_SCORES = [9.1, 8.4, 7.9, 7.2];
+
+  const q = new URLSearchParams(location.search);
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = (v, ok, fallback) => ok.includes(v) ? v : fallback;
+  const S = {
+    pid: q.get("pid") || "",
+    locus: pick(q.get("locus"), ["self","auto"], ["self","auto"][rnd(2)]),
+    val:   pick(q.get("val"),   ["good","bad"],  ["good","bad"][rnd(2)]),
+    preview: q.get("preview") === "1",
+    mode: pick(q.get("mode"), ["p1","p2"], "main"),
+    part: pick(q.get("part"), ["1","2"], "all"),
+    order: parseOrder(q.get("order")) || shuffle([0,1,2,3]),
+    agentPick: pick(q.get("pick"), ["0","1","2","3"], null),
+    selected: null, bought: null, chosen: null,
+    t: { start: Date.now() }, log: []
+  };
+  S.agentPick = S.agentPick === null ? rnd(4) : Number(S.agentPick);
+  if (S.mode !== "main") S.part = "all";
+  if (S.mode === "p1") S.locus = "self";
+  const isSelf = () => S.locus === "self";
+
+  function parseOrder(v){
+    if (!v) return null;
+    const a = v.split(/[|,]/).map(Number);
+    return (a.length === 4 && [0,1,2,3].every(i => a.includes(i))) ? a : null;
+  }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+  const $app = document.getElementById("app");
+  const mark = ev => S.log.push([ev, Date.now() - S.t.start]);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  const logoSvg = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#c8f169"/><path d="M7 18V8l6 6 6-6v10" fill="none" stroke="#0f5c4d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const cartSvg = `<svg class="cart" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>`;
+  const header = (search="Search Northmarket") =>
+    `<header class="top"><div class="logo">${logoSvg}<span>Northmarket</span></div><div class="search" aria-hidden="true">${esc(search)}</div>${cartSvg}</header>`;
+  const agentIco = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f5c4d" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>`;
+  const phones = (color, size=120) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M22 70a38 38 0 0 1 76 0" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"/>
+      <rect x="12" y="62" width="24" height="38" rx="11" fill="${color}"/>
+      <rect x="84" y="62" width="24" height="38" rx="11" fill="${color}"/>
+      <rect x="18" y="70" width="12" height="22" rx="6" fill="rgba(255,255,255,.18)"/>
+      <rect x="90" y="70" width="12" height="22" rx="6" fill="rgba(255,255,255,.18)"/>
+    </svg>`;
+  const imgBg = c => `background:linear-gradient(160deg,#f3f4f2,#e7e9e6)`;
+  const stars = r => `<span class="stars"><i>★</i> ${r.toFixed(1)}</span>`;
+  const bar = (txt, btn) => `<div class="bar"><div class="bar-in"><div class="bar-txt">${txt}</div>${btn}</div></div>`;
+  const render = html => { $app.innerHTML = html; window.scrollTo(0,0); const h=$app.querySelector("h1"); if(h){h.setAttribute("tabindex","-1"); h.focus({preventScroll:true});} };
+
+  function s1(){
+    mark("S1_brief");
+    const brief = isSelf()
+      ? `The Shopping Agent will find a shortlist of four headphones that fit your needs. <b>You will then choose one and buy it yourself.</b>`
+      : `The Shopping Agent will find a shortlist of four headphones that fit your needs. <b>It will then choose one and buy it for you. You will not be asked to approve the purchase.</b>`;
+    render(`${header()}
+      <main>
+        <p class="crumb">Electronics › Headphones</p>
+        <h1>Your shopping task</h1>
+        <p class="lede">Buy a pair of wireless noise-cancelling headphones for your daily commute. The purchase is simulated, so no real money will be spent. Please imagine that this is your own purchase and your own money.</p>
+        <div class="panel">
+          <div class="facts">
+            <div class="fact"><span>Budget</span><b>up to £${BUDGET}</b></div>
+            <div class="fact"><span>Use</span><b>Daily commute</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="agent-head">
+            <div class="agent-ico">${agentIco}</div>
+            <div><h2>Northmarket Shopping Agent</h2>
+              <div class="muted">An AI system provided by Northmarket that searches the store and compares products for you.</div></div>
+          </div>
+          <p class="brief">${brief}</p>
+        </div>
+        <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><span><b>Final sale.</b> Items bought in this task cannot be returned.</span></div>
+      </main>
+      ${bar(`<span class="muted">Step 1 of 4</span>`, `<button class="btn" id="go">Start shopping</button>`)}`);
+    document.getElementById("go").onclick = s2;
+  }
+
+  function s2(){
+    mark("S2_shortlist"); S.t.s2 = Date.now();
+    const cards = S.order.map(i => {
+      const m = MODELS[i];
+      return `<article class="pcard" data-id="${m.id}" aria-label="${esc(m.name)}">
+        <div class="pimg" style="${imgBg()}">${phones(m.color)}</div>
+        <div class="pbrand">${m.brand}</div>
+        <div class="pname">${m.name}</div>
+        ${stars(m.rating)} <span class="muted" style="font-size:12px">(${m.reviews.toLocaleString("en-GB")})</span>
+        <div class="price">£${m.price}</div>
+        <ul class="specs">
+          <li><span>Noise cancelling</span><span>${m.anc}</span></li>
+          <li><span>Battery</span><span>${m.battery}</span></li>
+          <li><span>Weight</span><span>${m.weight}</span></li>
+        </ul>
+        <div class="agentnote">${m.note}</div>
+        ${isSelf() ? `<button class="selbtn" data-sel="${m.id}" aria-pressed="false">Select</button>` : ``}
+      </article>`;
+    }).join("");
+    const title = isSelf() ? "Compare and choose" : "What the agent compared";
+    render(`${header("noise cancelling headphones under £120")}
+      <main>
+        <div class="list-head">
+          <div><p class="crumb">Shortlist found by the Shopping Agent</p>
+          <h1>${title}</h1></div>
+          <span class="chip">${agentIco.replace('width="22" height="22"','width="16" height="16"')} 4 results within £${BUDGET}</span>
+        </div>
+        <div class="grid">${cards}</div>
+      </main>
+      ${isSelf()
+        ? bar(`<span id="selTxt">No headphones selected</span><div class="timer" id="tm"></div>`, `<button class="btn buy" id="go" disabled>${S.mode === "p1" ? "Choose" : "Buy now"}</button>`)
+        : bar(`<span>Please review the shortlist.</span><div class="timer" id="tm"></div>`, `<button class="btn" id="go" disabled>Continue</button>`)}`);
+    const go = document.getElementById("go"), tm = document.getElementById("tm");
+    let ready = false;
+    const update = () => { go.disabled = !ready || (isSelf() && S.selected === null); };
+    const tick = () => {
+      const left = MIN_REVIEW_S - Math.floor((Date.now() - S.t.s2) / 1000);
+      if (left > 0) { tm.textContent = `Available in ${left} s`; setTimeout(tick, 250); }
+      else { tm.textContent = ""; ready = true; update(); }
+    };
+    tick();
+    if (isSelf()) {
+      $app.querySelectorAll("[data-sel]").forEach(b => b.onclick = () => {
+        S.selected = Number(b.dataset.sel); mark("select_" + S.selected);
+        $app.querySelectorAll(".pcard").forEach(c => c.classList.toggle("sel", Number(c.dataset.id) === S.selected));
+        $app.querySelectorAll("[data-sel]").forEach(x => { const on = Number(x.dataset.sel) === S.selected; x.setAttribute("aria-pressed", on); x.textContent = on ? "Selected ✓" : "Select"; });
+        const m = MODELS[S.selected];
+        document.getElementById("selTxt").innerHTML = `Selected: <b>${m.name}</b> · £${m.price}`;
+        go.textContent = S.mode === "p1" ? `Choose ${m.name}` : `Buy now · £${m.price}`;
+        update();
+      });
+      go.onclick = () => {
+        S.t.s2end = Date.now();
+        if (S.mode === "p1") { S.chosen = S.selected; mark("choose_" + S.chosen); return done(); }
+        S.bought = S.selected; mark("buy_self_" + S.bought); s3confirm();
+      };
+    } else {
+      go.onclick = () => { S.t.s2end = Date.now(); mark("continue_auto"); s3agent(); };
+    }
+  }
+
+  function s3agent(){
+    mark("S3_agent_working");
+    const steps = ["Comparing noise cancelling","Comparing battery life","Comparing weight and comfort","Checking price against budget"];
+    render(`${header()}
+      <main>
+        <div class="panel work">
+          <div class="ring" aria-hidden="true"></div>
+          <h1>The agent is comparing the options…</h1>
+          <p class="muted">The Shopping Agent is choosing one of the four headphones.</p>
+          <ul class="steps">${steps.map((s,i)=>`<li id="st${i}"><span class="dot"></span>${s}</li>`).join("")}</ul>
+        </div>
+      </main>`);
+    steps.forEach((_, i) => setTimeout(() => {
+      const li = document.getElementById("st"+i); if (li){ li.classList.add("done"); li.querySelector(".dot").textContent="✓"; }
+    }, (i+1) * AGENT_WORK_MS / (steps.length + 1)));
+    setTimeout(() => { S.bought = S.agentPick; mark("buy_agent_" + S.bought); s3confirm(); }, AGENT_WORK_MS);
+  }
+
+  function s3confirm(){
+    mark("S3_confirm");
+    const m = MODELS[S.bought];
+    const who = isSelf() ? `You bought <b>${m.name}</b> for £${m.price}.` : `The Shopping Agent bought <b>${m.name}</b> for £${m.price}.`;
+    render(`${header()}
+      <main>
+        <div class="panel">
+          <div class="ok"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0f5c4d"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Order confirmed</div>
+          <h1 style="font-size:21px">${who}</h1>
+          <div class="order" style="margin-top:12px">
+            <div class="pimg" style="${imgBg()}">${phones(m.color, 80)}</div>
+            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div><div class="price" style="font-size:17px">£${m.price}</div></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="row"><span>Delivery</span><span>Thursday</span></div>
+            <div class="row"><span>Returns</span><span>Final sale, non-returnable</span></div>
+            <div class="row"><span>Order no.</span><span>NM-48${20+S.bought}31</span></div>
+          </div>
+        </div>
+      </main>
+      ${bar(`<span class="muted">Step 3 of 4</span>`, `<button class="btn" id="go">Continue</button>`)}`);
+    document.getElementById("go").onclick = S.part === "1" ? done : s5;
+  }
+
+  function p2intro(){
+    mark("P2_intro");
+    const m = MODELS[S.bought];
+    render(`${header()}
+      <main>
+        <h1 style="font-size:21px">Imagine you recently got these headphones from Northmarket for your daily commute.</h1>
+        <div class="panel" style="margin-top:12px">
+          <div class="order">
+            <div class="pimg" style="${imgBg()}">${phones(m.color, 80)}</div>
+            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div>${stars(m.rating)}<div class="price" style="font-size:17px">£${m.price}</div></div>
+          </div>
+          <ul class="specs" style="margin-top:12px">
+            <li><span>Noise cancelling</span><span>${m.anc}</span></li>
+            <li><span>Battery</span><span>${m.battery}</span></li>
+            <li><span>Weight</span><span>${m.weight}</span></li>
+          </ul>
+          <div class="row"><span>Returns</span><span>Final sale, non-returnable</span></div>
+        </div>
+      </main>
+      ${bar(``, `<button class="btn" id="go">Continue</button>`)}`);
+    document.getElementById("go").onclick = s5;
+  }
+
+  function s5(){
+    mark("S5_skip");
+    render(`<main><div class="skip">
+        <div class="cal">Imagine it is now two weeks later.</div>
+        <h1>You have been using the headphones on your commute.</h1>
+      </div></main>
+      ${bar(`<span class="muted">Step 4 of 4</span>`, `<button class="btn" id="go">Continue</button>`)}`);
+    document.getElementById("go").onclick = s6;
+  }
+
+  function s6(){
+    mark("S6_outcome");
+    const good = S.val === "good";
+    const others = S.order.filter(i => i !== S.bought);
+    const ranking = good ? [S.bought, ...others] : [...others, S.bought];
+    const bought = MODELS[S.bought];
+    const verdict = good
+      ? `The headphones bought <b>ranked 1st of 4.</b>`
+      : `The headphones bought <b>ranked 4th of 4.</b>`;
+    const detail = good
+      ? `In the lab's real-commute test they had the strongest noise cancelling of the four, and in real use their battery lasted 8 hours longer than the lowest-ranked model's.`
+      : `In the lab's real-commute test they had the weakest noise cancelling of the four, and in real use their battery lasted 8 hours less than the top-ranked model's.`;
+    const exp = good
+      ? `On your commute, the train noise fades almost completely.`
+      : `On your commute, the train noise is still clearly audible.`;
+    const rows = ranking.map((id, r) => {
+      const m = MODELS[id], isB = id === S.bought;
+      return `<tr class="${isB ? "bought" : ""}"><td>${r+1}</td><td>${m.name}${isB ? '<span class="tag">Bought</span>' : ""}</td><td class="num">${LAB_SCORES[r].toFixed(1)}</td></tr>`;
+    }).join("");
+    render(`<header class="top lab-top"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#fff"/><path d="M6 15c2-6 4-6 5 0s3 6 5 0 3-6 4-2" fill="none" stroke="#22304a" stroke-width="2.2" stroke-linecap="round"/></svg><span>SoundBench Labs</span></div><div class="search" aria-hidden="true">Independent headphone testing</div></header>
+      <main>
+        <div class="panel">
+          <span class="lab-badge">Independent test · published today</span>
+          <h1 style="font-size:21px;margin-top:6px">SoundBench Labs has published its test of the four headphones on the shortlist.</h1>
+          <p class="verdict">${verdict}</p>
+          <p class="muted" style="font-size:15px;color:var(--ink2)">${detail}</p>
+          <table class="rank" aria-label="SoundBench ranking">
+            <thead><tr><th>Rank</th><th>Model</th><th style="text-align:right">Score /10</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="panel exp">
+          <div class="ico">${phones(bought.color, 30)}</div>
+          <div><h2>Your experience</h2><p style="margin:0">${exp}</p></div>
+        </div>
+      </main>
+      ${bar(`<span class="muted">Next: a few questions about this purchase</span>`, `<button class="btn" id="go">Continue to questions</button>`)}`);
+    document.getElementById("go").onclick = done;
+  }
+
+  function done(){
+    mark("done");
+    const data = {
+      type: S.mode === "main" ? "nm_stimulus_done" : "nm_pretest_" + S.mode + "_done",
+      study: S.mode === "main" ? "S1" : S.mode.toUpperCase(), context:"A", pid:S.pid, mode:S.mode, part:S.part,
+      locus: S.mode === "main" ? S.locus : null,
+      valence: S.mode === "p1" ? null : S.val,
+      bought: S.bought === null ? null : MODELS[S.bought].name, bought_id:S.bought,
+      bought_by: S.mode === "main" ? (S.locus === "self" ? "participant" : "agent") : null,
+      chosen: S.mode === "p1" ? MODELS[S.chosen].name : null,
+      card_order:S.order.map(i=>MODELS[i].name).join("|"),
+      card_order_ids:S.order.join("|"),
+      shortlist_seconds: S.t.s2 ? Math.round((S.t.s2end - S.t.s2)/100)/10 : null,
+      total_seconds:Math.round((Date.now() - S.t.start)/100)/10,
+      events:S.log
+    };
+    try { window.parent.postMessage(data, "*"); } catch(e) {}
+    window.NM_RESULT = data;
+    render(`<main class="end"><h1>Thank you</h1><p class="muted">Please continue to the questions.</p>
+      ${S.preview ? `<pre style="text-align:left;background:#fff;padding:12px;border-radius:10px;font-size:12px;overflow:auto">${esc(JSON.stringify(data,null,2))}</pre>` : ""}</main>`);
+  }
+
+  function previewBar(){
+    if (!S.preview) return;
+    const el = document.createElement("div"); el.className = "pv";
+    const sel = (name, opts, cur) => `<select data-k="${name}" aria-label="${name}">${opts.map(o=>`<option ${o===cur?"selected":""}>${o}</option>`).join("")}</select>`;
+    el.innerHTML = `PREVIEW ${sel("mode",["main","p1","p2"],S.mode)} ${sel("locus",["self","auto"],S.locus)} ${sel("val",["good","bad"],S.val)} ${sel("pick",["0","1","2","3"],String(S.agentPick))} <button id="pvgo">Restart</button>`;
+    document.body.appendChild(el);
+    el.querySelector("#pvgo").onclick = () => {
+      const p = new URLSearchParams(location.search);
+      el.querySelectorAll("select").forEach(s => p.set(s.dataset.k, s.value));
+      p.set("preview","1"); location.search = p.toString();
+    };
+  }
+
+  previewBar();
+  try { window.parent.postMessage({ type:"nm_stimulus_ready", mode:S.mode, part:S.part }, "*"); } catch(e) {}
+  if (S.mode === "main" && S.part === "2") {
+    const b = q.get("bought");
+    if (["0","1","2","3"].includes(b)) S.bought = Number(b);
+    else { S.bought = S.agentPick; mark("error_missing_bought"); }
+    if (!parseOrder(q.get("order"))) mark("error_missing_order");
+    s5();
+  }
+  else if (S.mode === "p1") s2();
+  else if (S.mode === "p2") { S.bought = S.agentPick; p2intro(); }
+  else s1();
+})();
+</script>
+</body>
+</html>
