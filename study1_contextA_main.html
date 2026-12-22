@@ -392,10 +392,13 @@
       </main>
       ${bar(`<span>Please read the result.</span><div class="timer" id="tm"></div>`, `<button class="btn" id="go" disabled>Continue to questions</button>`)}`);
     const go = document.getElementById("go"), tm = document.getElementById("tm"), t0 = Date.now();
+    const exp$ = $app.querySelector(".exp"); let seen = false;
     const tick = () => {
-      const left = MIN_RESULT_S - Math.floor((Date.now() - t0) / 1000);
-      if (left > 0) { tm.textContent = `Available in ${left} s`; setTimeout(tick, 250); }
-      else { tm.textContent = ""; go.disabled = false; }
+      const secs = (Date.now() - t0) / 1000, left = MIN_RESULT_S - Math.floor(secs);
+      if (!seen && exp$.getBoundingClientRect().bottom <= window.innerHeight - 60) { seen = true; mark("seen_experience"); }
+      if (left <= 0 && (seen || secs > 45)) { tm.textContent = ""; go.disabled = false; return; }
+      tm.textContent = left > 0 ? `Available in ${left} s` : "Scroll down to read to the end";
+      setTimeout(tick, 250);
     };
     tick();
     go.onclick = done;
