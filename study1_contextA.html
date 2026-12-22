@@ -128,13 +128,13 @@
   const MIN_REVIEW_S = 20;
   const AGENT_WORK_MS = 8000;
   const MODELS = [
-    { id:0, brand:"Arvo",   name:"Arvo Q7",       price:114, rating:4.4, reviews:1210, battery:"30 h", anc:"Strong",      weight:"250 g", color:"#2f3a45",
+    { id:0, brand:"Arvo",   name:"Arvo Q7",       price:114, rating:4.4, reviews:1210, battery:"30 h", anc:"Strong",      weight:"8.8 oz", color:"#2f3a45",
       note:"<b>Balanced pick:</b> strong noise cancelling with mid-range battery." },
-    { id:1, brand:"Tessel", name:"Tessel Air 2",  price:116, rating:4.5, reviews:980,  battery:"38 h", anc:"Good",        weight:"240 g", color:"#b9b2a6",
+    { id:1, brand:"Tessel", name:"Tessel Air 2",  price:116, rating:4.5, reviews:980,  battery:"38 h", anc:"Good",        weight:"8.5 oz", color:"#b9b2a6",
       note:"<b>Longest battery</b> of the four; noise cancelling a step lower." },
-    { id:2, brand:"Novik",  name:"Novik ANC-50",  price:112, rating:4.3, reviews:1450, battery:"26 h", anc:"Very strong", weight:"265 g", color:"#1f4e79",
+    { id:2, brand:"Novik",  name:"Novik ANC-50",  price:112, rating:4.3, reviews:1450, battery:"26 h", anc:"Very strong", weight:"9.3 oz", color:"#1f4e79",
       note:"<b>Strongest noise cancelling</b> on paper; shortest battery, heaviest." },
-    { id:3, brand:"Brisa",  name:"Brisa Pro",     price:119, rating:4.4, reviews:870,  battery:"34 h", anc:"Strong",      weight:"225 g", color:"#8c3b3b",
+    { id:3, brand:"Brisa",  name:"Brisa Pro",     price:119, rating:4.4, reviews:870,  battery:"34 h", anc:"Strong",      weight:"7.9 oz", color:"#8c3b3b",
       note:"<b>Lightest</b> of the four with long battery; highest price." },
   ];
   const LAB_SCORES = [9.1, 8.4, 7.9, 7.2];
@@ -199,7 +199,7 @@
         <p class="lede">Buy a pair of wireless noise-cancelling headphones for your daily commute. The purchase is simulated, so no real money will be spent. Please imagine that this is your own purchase and your own money.</p>
         <div class="panel">
           <div class="facts">
-            <div class="fact"><span>Budget</span><b>up to £${BUDGET}</b></div>
+            <div class="fact"><span>Budget</span><b>up to $${BUDGET}</b></div>
             <div class="fact"><span>Use</span><b>Daily commute</b></div>
           </div>
         </div>
@@ -225,8 +225,8 @@
         <div class="pimg" style="${imgBg()}">${phones(m.color)}</div>
         <div class="pbrand">${m.brand}</div>
         <div class="pname">${m.name}</div>
-        ${stars(m.rating)} <span class="muted" style="font-size:12px">(${m.reviews.toLocaleString("en-GB")})</span>
-        <div class="price">£${m.price}</div>
+        ${stars(m.rating)} <span class="muted" style="font-size:12px">(${m.reviews.toLocaleString("en-US")})</span>
+        <div class="price">$${m.price}</div>
         <ul class="specs">
           <li><span>Noise cancelling</span><span>${m.anc}</span></li>
           <li><span>Battery</span><span>${m.battery}</span></li>
@@ -237,12 +237,12 @@
       </article>`;
     }).join("");
     const title = isSelf() ? "Compare and choose" : "What the agent compared";
-    render(`${header("noise cancelling headphones under £120")}
+    render(`${header("noise cancelling headphones under $120")}
       <main>
         <div class="list-head">
           <div><p class="crumb">Shortlist found by the Shopping Agent</p>
           <h1>${title}</h1></div>
-          <span class="chip">${agentIco.replace('width="22" height="22"','width="16" height="16"')} 4 results within £${BUDGET}</span>
+          <span class="chip">${agentIco.replace('width="22" height="22"','width="16" height="16"')} 4 results within $${BUDGET}</span>
         </div>
         <div class="grid">${cards}</div>
       </main>
@@ -264,8 +264,8 @@
         $app.querySelectorAll(".pcard").forEach(c => c.classList.toggle("sel", Number(c.dataset.id) === S.selected));
         $app.querySelectorAll("[data-sel]").forEach(x => { const on = Number(x.dataset.sel) === S.selected; x.setAttribute("aria-pressed", on); x.textContent = on ? "Selected ✓" : "Select"; });
         const m = MODELS[S.selected];
-        document.getElementById("selTxt").innerHTML = `Selected: <b>${m.name}</b> · £${m.price}`;
-        go.textContent = S.mode === "p1" ? `Choose ${m.name}` : `Buy now · £${m.price}`;
+        document.getElementById("selTxt").innerHTML = `Selected: <b>${m.name}</b> · $${m.price}`;
+        go.textContent = S.mode === "p1" ? `Choose ${m.name}` : `Buy now · $${m.price}`;
         update();
       });
       go.onclick = () => {
@@ -299,7 +299,7 @@
   function s3confirm(){
     mark("S3_confirm");
     const m = MODELS[S.bought];
-    const who = isSelf() ? `You bought <b>${m.name}</b> for £${m.price}.` : `The Shopping Agent bought <b>${m.name}</b> for £${m.price}.`;
+    const who = isSelf() ? `You bought <b>${m.name}</b> for $${m.price}.` : `The Shopping Agent bought <b>${m.name}</b> for $${m.price}.`;
     render(`${header()}
       <main>
         <div class="panel">
@@ -307,7 +307,7 @@
           <h1 style="font-size:21px">${who}</h1>
           <div class="order" style="margin-top:12px">
             <div class="pimg" style="${imgBg()}">${phones(m.color, 80)}</div>
-            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div><div class="price" style="font-size:17px">£${m.price}</div></div>
+            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div><div class="price" style="font-size:17px">$${m.price}</div></div>
           </div>
           <div style="margin-top:12px">
             <div class="row"><span>Delivery</span><span>Thursday</span></div>
@@ -329,7 +329,7 @@
         <div class="panel" style="margin-top:12px">
           <div class="order">
             <div class="pimg" style="${imgBg()}">${phones(m.color, 80)}</div>
-            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div>${stars(m.rating)}<div class="price" style="font-size:17px">£${m.price}</div></div>
+            <div><div class="pbrand">${m.brand}</div><div class="pname">${m.name}</div>${stars(m.rating)}<div class="price" style="font-size:17px">$${m.price}</div></div>
           </div>
           <ul class="specs" style="margin-top:12px">
             <li><span>Noise cancelling</span><span>${m.anc}</span></li>
