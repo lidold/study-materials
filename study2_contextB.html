@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Northstay</title>
+<style>
+  :root{
+    --brand:#1b4f7a; --brand-ink:#123a5b; --brand-soft:#e7eff6;
+    --ink:#1d2321; --ink2:#4d5753; --mute:#7c8682; --line:#e2e6e4; --bg:#f5f6f4; --card:#fff;
+    --accent:#ffd27a; --warn:#8a5a00; --warn-bg:#fff6e0;
+    --lab:#3a2f4f; --hl:#fff3c4; --hl-line:#e3b400;
+    --r:14px; --shadow:0 1px 2px rgba(16,24,20,.06),0 4px 16px rgba(16,24,20,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+  h1[tabindex="-1"]:focus{outline:none}
+
+  .app{max-width:960px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+  .top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 18px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em;font-size:18px}
+  .logo svg{flex:none}
+  .search{flex:1;background:rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cart{width:22px;height:22px;opacity:.9}
+  .lab-top{background:var(--lab)}
+  main{flex:1;padding:18px 18px 120px}
+  .crumb{font-size:13px;color:var(--mute);margin:0 0 6px}
+  h1{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.015em}
+  .lede{color:var(--ink2);margin:0 0 16px}
+  .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:0 0 14px}
+  .panel h2{font-size:15px;margin:0 0 6px}
+  .agent-head{display:flex;gap:12px;align-items:flex-start}
+  .agent-ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center}
+  .muted{color:var(--mute);font-size:14px}
+  .brief{font-size:17px;border-left:4px solid var(--brand);padding:4px 0 4px 14px;margin:12px 0 0}
+  .notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+  .fact b{display:block;font-size:18px}
+  .fact span{font-size:13px;color:var(--mute)}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:924px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .bar-txt{flex:1;min-width:0;font-size:14px;color:var(--ink2)}
+  .bar-txt b{color:var(--ink)}
+  .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:650;font-size:16px;background:var(--brand);color:#fff;white-space:nowrap;transition:background .15s,opacity .15s}
+  .btn:hover:not(:disabled){background:var(--brand-ink)}
+  .btn:disabled{opacity:.38}
+  .btn.buy{background:#f2b705;color:#1d1a00}
+  .btn.buy:hover:not(:disabled){background:#dba400}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+  .timer{font-size:13px;color:var(--mute)}
+
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .pcard{position:relative;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;border:2px solid transparent;transition:border-color .15s}
+  .pcard.sel{border-color:var(--brand)}
+  .pimg{aspect-ratio:4/3;overflow:hidden;border-radius:10px;display:grid;place-items:center;margin-bottom:10px}
+  .pname{font-weight:650;font-size:15px;line-height:1.25}
+  .pbrand{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+  .stars{font-size:13px;color:var(--ink2);margin:3px 0}
+  .stars i{color:#e8a800;font-style:normal}
+  .price{font-size:20px;font-weight:750;margin:4px 0 6px}
+  .specs{list-style:none;padding:0;margin:0 0 8px;font-size:13px;color:var(--ink2)}
+  .specs li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid var(--line)}
+  .specs li span:last-child{color:var(--ink);font-weight:550;text-align:right}
+  .agentnote{font-size:12.5px;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:7px 8px;margin-top:auto}
+  .agentnote b{font-weight:650}
+  .selbtn{margin-top:10px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:8px;font-weight:650;font-size:14px}
+  .pcard.sel .selbtn{background:var(--brand);color:#fff}
+
+  .work{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px}
+  .ring{width:64px;height:64px;border-radius:50%;border:5px solid var(--brand-soft);border-top-color:var(--brand);animation:spin 1s linear infinite;margin-bottom:16px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ring{animation:none;border-top-color:var(--brand-soft)}}
+  .steps{list-style:none;padding:0;margin:16px 0 0;text-align:left;font-size:15px;min-width:260px}
+  .steps li{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--mute);transition:color .2s}
+  .steps li.done{color:var(--ink)}
+  .steps li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px}
+  .steps li.done .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .order{display:flex;gap:14px;align-items:center}
+  .order .pimg{width:92px;margin:0;flex:none}
+  .ok{display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:700;font-size:18px;margin-bottom:12px}
+  .ok svg{flex:none}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+  .row span:first-child{color:var(--mute)}
+
+  .skip{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+  .skip .cal{font-size:16px;font-weight:700;letter-spacing:.01em;color:var(--brand)}
+  .skip h1{font-size:32px}
+
+  .lab-badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
+  .verdict{font-size:19px;margin:6px 0 4px}
+  table.rank{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;margin-top:6px}
+  table.rank th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:6px 10px;font-weight:600}
+  table.rank td{padding:11px 10px;border-top:1px solid var(--line)}
+  table.rank td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+  table.rank tr.bought td{background:var(--hl);border-top:1px solid var(--hl-line);border-bottom:1px solid var(--hl-line)}
+  table.rank tr.bought td:first-child{border-left:1px solid var(--hl-line);border-radius:8px 0 0 8px}
+  table.rank tr.bought td:last-child{border-right:1px solid var(--hl-line);border-radius:0 8px 8px 0}
+  .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--hl-line);color:#3a2d00;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .exp{display:flex;gap:12px;align-items:flex-start}
+  .exp .ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .end{text-align:center;padding:60px 18px}
+
+  .pv{position:fixed;top:8px;right:8px;z-index:50;background:#111;color:#fff;border-radius:10px;padding:8px 10px;font:12px/1.3 ui-monospace,Menlo,monospace;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 16px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .pv select,.pv button{font:inherit;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 6px}
+
+  /* favourite question */
+  .pimg svg{width:100%;height:100%;display:block}
+  .fav{border:0;padding:0;margin:0;display:grid;gap:10px}
+  .fav label{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+  .fav input{width:20px;height:20px;flex:none;accent-color:var(--brand)}
+  .fav label:has(input:checked){border-color:var(--brand)}
+  .fav label:focus-within{outline:3px solid #3b82f6;outline-offset:2px}
+  .fav b{display:block}
+  .fav small{font-size:13.5px;color:var(--ink2)}
+  .chosen{display:flex;justify-content:space-between;gap:12px;background:var(--brand-soft);border-radius:10px;padding:11px 12px;margin-top:12px;font-size:16px}
+  .chosen b{text-align:right}
+</style>
+</head>
+<body>
+<div class="app" id="app" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BUDGET = 400;
+  const MIN_REVIEW_S = 20;
+  const MIN_RESULT_S = 10;
+  const AGENT_WORK_MS = 8000;
+  const HOTELS = [
+    { id:0, name:"Alderwyn Hotel", price:384, reviews:1210, walk:"4 min",  room:"215 sq ft", breakfast:"Not included", sleep:"8.5", color:"#7a4b3a",
+      note:"<b>Closest to downtown</b> of the four; smallest room." },
+    { id:1, name:"Hotel Corvane",  price:379, reviews:980,  walk:"10 min", room:"300 sq ft", breakfast:"Not included", sleep:"8.6", color:"#8b8371",
+      note:"<b>Largest room</b> of the four; a longer walk to downtown." },
+    { id:2, name:"Marenby House",  price:388, reviews:1130, walk:"9 min",  room:"240 sq ft", breakfast:"Included",     sleep:"8.4", color:"#41617a",
+      note:"<b>Breakfast included</b>; highest price of the four." },
+    { id:3, name:"The Tilbrook",   price:374, reviews:1040, walk:"15 min", room:"245 sq ft", breakfast:"Not included", sleep:"8.7", color:"#5d6b4a",
+      note:"<b>Highest sleep score</b> of the four; longest walk to downtown." },
+  ];
+  const SURVEY_SCORES = [9.1, 8.4, 7.9, 7.2];
+
+  const q = new URLSearchParams(location.search);
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = (v, ok, fallback) => ok.includes(v) ? v : fallback;
+  const S = {
+    locus: pick(q.get("locus"), ["self","auto"], ["self","auto"][rnd(2)]),
+    val:   pick(q.get("val"),   ["good","bad"],  ["good","bad"][rnd(2)]),
+    preview: q.get("preview") === "1",
+    part: pick(q.get("part"), ["1","2"], "all"),
+    order: parseOrder(q.get("order")) || shuffle([0,1,2,3]),
+    favourite: null, selected: null, bought: null,
+    t: { start: Date.now() }, log: []
+  };
+  const isSelf = () => S.locus === "self";
+
+  function parseOrder(v){
+    if (!v) return null;
+    const a = v.split(/[|,]/).map(Number);
+    return (a.length === 4 && [0,1,2,3].every(i => a.includes(i))) ? a : null;
+  }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+  const $app = document.getElementById("app");
+  const $ = id => document.getElementById(id);
+  const mark = ev => S.log.push([ev, Date.now() - S.t.start]);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  const logoSvg = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#ffd27a"/><path d="M5 19v-9M5 16h16v3M21 16v-2a3 3 0 0 0-3-3h-7v5" fill="none" stroke="#1b4f7a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const header = (search="Search hotels") =>
+    `<header class="top"><div class="logo">${logoSvg}<span>Northstay</span></div><div class="search" aria-hidden="true">${esc(search)}</div></header>`;
+  const icon = size => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#1b4f7a" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>`;
+  const building = color => {
+    let w = "";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) w += `<rect x="${43 + c*16}" y="${31 + r*17}" width="9" height="11" rx="1" fill="#fff" opacity=".82"/>`;
+    return `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="120" fill="#e6edf2"/><rect y="104" width="160" height="16" fill="#cfd8d3"/><rect x="35" y="22" width="90" height="82" rx="2" fill="${color}"/>${w}<rect x="72" y="86" width="16" height="18" fill="#fff" opacity=".9"/><circle cx="22" cy="90" r="10" fill="#8aa58d"/><rect x="20.5" y="96" width="3" height="9" fill="#6d5a45"/><circle cx="139" cy="90" r="10" fill="#8aa58d"/><rect x="137.5" y="96" width="3" height="9" fill="#6d5a45"/></svg>`;
+  };
+  const bar = (txt, btn) => `<div class="bar"><div class="bar-in"><div class="bar-txt">${txt}</div>${btn}</div></div>`;
+  const render = html => { $app.innerHTML = html; window.scrollTo(0,0); const h=$app.querySelector("h1"); if(h){h.setAttribute("tabindex","-1"); h.focus({preventScroll:true});} };
+  const cards = selectable => S.order.map(i => {
+    const h = HOTELS[i];
+    return `<article class="pcard" data-id="${h.id}" aria-label="${esc(h.name)}">
+        <div class="pimg">${building(h.color)}</div>
+        <div class="pname">${h.name}</div>
+        <div class="muted" style="font-size:12px">${h.reviews.toLocaleString("en-US")} guest reviews</div>
+        <div class="price">$${h.price}</div>
+        <ul class="specs">
+          <li><span>Walk to downtown</span><span>${h.walk}</span></li>
+          <li><span>Room size</span><span>${h.room}</span></li>
+          <li><span>Breakfast</span><span>${h.breakfast}</span></li>
+          <li><span>Sleep score</span><span>${h.sleep} / 10</span></li>
+        </ul>
+        <div class="agentnote">${h.note}</div>
+        ${selectable ? `<button class="selbtn" data-sel="${h.id}" aria-pressed="false">Select</button>` : ``}
+      </article>`;
+  }).join("");
+
+  function s1(){
+    mark("S1_brief");
+    const brief = isSelf()
+      ? `The Booking Agent will find a shortlist of four hotels that fit your needs. <b>You will then make the final choice and book one yourself.</b>`
+      : `The Booking Agent will find a shortlist of four hotels that fit your needs. <b>It will then make the final choice and book one for you. You will not be asked to approve the booking.</b>`;
+    render(`${header()}
+      <main>
+        <p class="crumb">Hotels › Weekend trips</p>
+        <h1>Your booking task</h1>
+        <p class="lede">Book a hotel for a two-night weekend trip to a US city that you have visited before and like. You are traveling alone. <b>You want to sleep well and enjoy the city.</b> The booking is simulated, so no real money will be spent. Please imagine that this is your own trip and your own money.</p>
+        <div class="panel">
+          <div class="facts">
+            <div class="fact"><span>Budget for both nights</span><b>up to $${BUDGET}</b></div>
+            <div class="fact"><span>Stay</span><b>Friday to Sunday</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="agent-head">
+            <div class="agent-ico">${icon(22)}</div>
+            <div><h2>Northstay Booking Agent</h2>
+              <div class="muted">An AI system provided by Northstay that searches the site and compares hotels for you.</div></div>
+          </div>
+          <p class="brief">${brief}</p>
+        </div>
+        <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><span><b>Non-refundable.</b> Bookings made in this task cannot be changed or canceled.</span></div>
+      </main>
+      ${bar(`<span class="muted">Step 1 of 5</span>`, `<button class="btn" id="go">Start</button>`)}`);
+    $("go").onclick = s2;
+  }
+
+  function s2(){
+    mark("S2_shortlist"); S.t.s2 = Date.now();
+    render(`${header("hotels under $400 for two nights")}
+      <main>
+        <div class="list-head">
+          <div><p class="crumb">Shortlist found by the Booking Agent</p><h1>Compare the four hotels</h1></div>
+          <span class="chip">${icon(16)} 4 results within $${BUDGET}</span>
+        </div>
+        <p class="muted" style="margin:0 0 12px">Prices are totals for two nights, taxes included. The sleep score comes from guest reviews of quiet and comfort.</p>
+        <div class="grid">${cards(false)}</div>
+      </main>
+      ${bar(`<span>Please review the shortlist.</span><div class="timer" id="tm"></div>`, `<button class="btn" id="go" disabled>Continue</button>`)}`);
+    const go = $("go"), tm = $("tm");
+    const tick = () => {
+      if (!tm.isConnected) return;
+      const left = MIN_REVIEW_S - Math.floor((Date.now() - S.t.s2) / 1000);
+      if (left > 0) { tm.textContent = `Available in ${left} s`; setTimeout(tick, 250); }
+      else { tm.textContent = ""; go.disabled = false; }
+    };
+    tick();
+    go.onclick = () => { S.t.s2end = Date.now(); s2fav(); };
+  }
+
+  function s2fav(){
+    mark("S2b_favourite");
+    render(`<main>
+        <p class="crumb">Research question</p>
+        <h1>Which of these hotels do you like most?</h1>
+        <p class="lede">This question is for our research. <b>It is not a booking.</b></p>
+        <fieldset class="fav"><legend class="sr">Which of these hotels do you like most?</legend>
+          ${S.order.map(i => { const h = HOTELS[i]; return `<label><input type="radio" name="fav" value="${h.id}"><span><b>${h.name}</b><small>$${h.price} · ${h.walk} walk to downtown · ${h.room} · breakfast ${h.breakfast.toLowerCase()} · sleep score ${h.sleep}</small></span></label>`; }).join("")}
+        </fieldset>
+      </main>
+      ${bar(`<span class="muted">Step 2 of 5</span>`, `<button class="btn" id="go" disabled>Continue</button>`)}`);
+    $app.querySelectorAll('input[name="fav"]').forEach(r => r.onchange = () => { S.favourite = Number(r.value); $("go").disabled = false; });
+    $("go").onclick = () => { mark("favourite_" + S.favourite); isSelf() ? s3self() : s3agent(); };
+  }
+
+  function s3self(){
+    mark("S3_self_choice");
+    render(`${header("hotels under $400 for two nights")}
+      <main>
+        <div class="list-head">
+          <div><p class="crumb">Shortlist found by the Booking Agent</p><h1>Make your final choice</h1></div>
+        </div>
+        <div class="grid">${cards(true)}</div>
+      </main>
+      ${bar(`<span id="selTxt">No hotel selected</span>`, `<button class="btn buy" id="go" disabled>Book now</button>`)}`);
+    $app.querySelectorAll("[data-sel]").forEach(b => b.onclick = () => {
+      S.selected = Number(b.dataset.sel); mark("select_" + S.selected);
+      $app.querySelectorAll(".pcard").forEach(c => c.classList.toggle("sel", Number(c.dataset.id) === S.selected));
+      $app.querySelectorAll("[data-sel]").forEach(x => { const on = Number(x.dataset.sel) === S.selected; x.setAttribute("aria-pressed", on); x.textContent = on ? "Selected ✓" : "Select"; });
+      const h = HOTELS[S.selected];
+      $("selTxt").innerHTML = `Selected: <b>${h.name}</b>`;
+      $("go").textContent = `Book now · $${h.price}`; $("go").disabled = false;
+    });
+    $("go").onclick = () => { S.bought = S.selected; mark("book_self_" + S.bought); s3confirm(); };
+  }
+
+  function s3agent(){
+    mark("S3_agent_working");
+    const steps = ["Comparing locations","Comparing rooms and breakfast","Comparing sleep scores","Checking price against budget"];
+    render(`${header()}
+      <main>
+        <div class="panel work">
+          <div class="ring" aria-hidden="true"></div>
+          <h1>The Booking Agent is making the final choice…</h1>
+          <p class="muted">It is choosing one of the four hotels and will book it.</p>
+          <ul class="steps">${steps.map((s,i)=>`<li id="st${i}"><span class="dot"></span>${s}</li>`).join("")}</ul>
+        </div>
+      </main>`);
+    steps.forEach((_, i) => setTimeout(() => {
+      const li = $("st"+i); if (li){ li.classList.add("done"); li.querySelector(".dot").textContent="✓"; }
+    }, (i+1) * AGENT_WORK_MS / (steps.length + 1)));
+    setTimeout(() => { S.bought = S.favourite; mark("book_agent_" + S.bought); s3confirm(); }, AGENT_WORK_MS);
+  }
+
+  function s3confirm(){
+    mark("S3_confirm");
+    const h = HOTELS[S.bought];
+    const who = isSelf() ? `You made the final choice and booked <b>${h.name}</b> for $${h.price}.` : `The Booking Agent made the final choice and booked <b>${h.name}</b> for $${h.price}.`;
+    render(`${header()}
+      <main>
+        <div class="panel">
+          <div class="ok"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1b4f7a"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Booking confirmed</div>
+          <h1 style="font-size:21px">${who}</h1>
+          <div class="order" style="margin-top:12px">
+            <div class="pimg">${building(h.color)}</div>
+            <div><div class="pname">${h.name}</div><div class="price" style="font-size:17px">$${h.price}</div></div>
+          </div>
+          <div class="chosen"><span>Chosen by</span><b>${isSelf() ? "You" : "The Booking Agent, without asking for your approval"}</b></div>
+          <div style="margin-top:12px">
+            <div class="row"><span>Stay</span><span>Friday to Sunday, two nights</span></div>
+            <div class="row"><span>Cancellation</span><span>Non-refundable</span></div>
+            <div class="row"><span>Booking no.</span><span>NS-48${20+S.bought}31</span></div>
+          </div>
+        </div>
+      </main>
+      ${bar(`<span class="muted">Step 4 of 5</span>`, `<button class="btn" id="go">Continue</button>`)}`);
+    $("go").onclick = S.part === "1" ? done : s5;
+  }
+
+  function s5(){
+    mark("S5_skip");
+    render(`<main><div class="skip">
+        <div class="cal">Imagine it is now three weeks later.</div>
+        <h1>You are back from your weekend trip.</h1>
+      </div></main>
+      ${bar(`<span class="muted">Step 5 of 5</span>`, `<button class="btn" id="go">Continue</button>`)}`);
+    $("go").onclick = s6;
+  }
+
+  function s6(){
+    mark("S6_outcome");
+    const good = S.val === "good", h = HOTELS[S.bought];
+    const others = S.order.filter(i => i !== S.bought);
+    const ranking = good ? [S.bought, ...others] : [...others, S.bought];
+    const verdict = good ? `The hotel booked <b>ranked 1st of 4.</b>` : `The hotel booked <b>ranked 4th of 4.</b>`;
+    const detail = good
+      ? `Guests who stayed that weekend gave it the best marks of the four for quiet rooms and comfortable beds.`
+      : `Guests who stayed that weekend gave it the worst marks of the four for quiet rooms and comfortable beds.`;
+    const exp = good
+      ? `Your room was quiet and the bed was comfortable. You slept well both nights and had the energy to enjoy the city. <b>It was the weekend you had hoped for.</b>`
+      : `Your room was noisy and the bed was uncomfortable. You slept badly both nights and were too tired to enjoy the city. <b>It was not the weekend you had hoped for.</b>`;
+    const rows = ranking.map((id, r) => `<tr class="${id === S.bought ? "bought" : ""}"><td>${r+1}</td><td>${HOTELS[id].name}${id === S.bought ? '<span class="tag">Booked</span>' : ""}</td><td class="num">${SURVEY_SCORES[r].toFixed(1)}</td></tr>`).join("");
+    render(`<header class="top lab-top"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#fff"/><path d="M7 19v-5M13 19V7M19 19v-8" fill="none" stroke="#3a2f4f" stroke-width="2.6" stroke-linecap="round"/></svg><span>StayPanel</span></div><div class="search" aria-hidden="true">Independent guest surveys</div></header>
+      <main>
+        <div class="panel">
+          <span class="lab-badge">Independent survey · published today</span>
+          <h1 style="font-size:21px;margin-top:6px">StayPanel has published its guest survey of the four hotels on the shortlist.</h1>
+          <p class="verdict">${verdict}</p>
+          <p class="muted" style="font-size:15px;color:var(--ink2)">${detail}</p>
+          <table class="rank" aria-label="StayPanel ranking">
+            <thead><tr><th>Rank</th><th>Hotel</th><th style="text-align:right">Score /10</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="panel exp">
+          <div class="ico">${logoSvg}</div>
+          <div style="flex:1"><h2>Your stay at ${h.name}</h2><p style="margin:0">${exp}</p>
+            <div class="chosen"><span>Hotel chosen by</span><b>${isSelf() ? "You" : "The Booking Agent"}</b></div></div>
+        </div>
+      </main>
+      ${bar(`<span>Please read the result.</span><div class="timer" id="tm"></div>`, `<button class="btn" id="go" disabled>Continue to questions</button>`)}`);
+    const go = $("go"), tm = $("tm"), t0 = Date.now();
+    const box = $app.querySelector(".exp"); let seen = false;
+    const tick = () => {
+      if (!tm.isConnected) return;
+      const secs = (Date.now() - t0) / 1000, left = MIN_RESULT_S - Math.floor(secs);
+      if (!seen && box.getBoundingClientRect().bottom <= window.innerHeight - 60) { seen = true; mark("seen_experience"); }
+      if (left <= 0 && (seen || secs > 45)) { tm.textContent = ""; go.disabled = false; return; }
+      tm.textContent = left > 0 ? `Available in ${left} s` : "Scroll down to read to the end";
+      setTimeout(tick, 250);
+    };
+    tick();
+    go.onclick = done;
+  }
+
+  function done(){
+    mark("done");
+    const nm = i => i === null ? null : HOTELS[i].name;
+    const data = {
+      type:"nm_stimulus_done", study:"S2", context:"B", part:S.part, locus:S.locus, valence:S.val,
+      favourite:nm(S.favourite), favourite_id:S.favourite,
+      bought:nm(S.bought), bought_id:S.bought, bought_by:isSelf() ? "participant" : "agent",
+      card_order:S.order.map(nm).join("|"), card_order_ids:S.order.join("|"),
+      shortlist_seconds: S.t.s2 ? Math.round((S.t.s2end - S.t.s2)/100)/10 : null,
+      total_seconds:Math.round((Date.now() - S.t.start)/100)/10,
+      events:S.log
+    };
+    try { window.parent.postMessage(data, "*"); } catch(e) {}
+    window.NM_RESULT = data;
+    render(`<main class="end"><h1>Thank you</h1><p class="muted">Please continue to the questions.</p>
+      ${S.preview ? `<pre style="text-align:left;background:#fff;padding:12px;border-radius:10px;font-size:12px;overflow:auto">${esc(JSON.stringify(data,null,2))}</pre>` : ""}</main>`);
+  }
+
+  function previewBar(){
+    if (!S.preview) return;
+    const el = document.createElement("div"); el.className = "pv";
+    const sel = (name, opts, cur) => `<select data-k="${name}" aria-label="${name}">${opts.map(o=>`<option ${o===cur?"selected":""}>${o}</option>`).join("")}</select>`;
+    el.innerHTML = `PREVIEW ${sel("locus",["self","auto"],S.locus)} ${sel("val",["good","bad"],S.val)} <button id="pvgo">Restart</button>`;
+    document.body.appendChild(el);
+    el.querySelector("#pvgo").onclick = () => {
+      const p = new URLSearchParams(location.search);
+      el.querySelectorAll("select").forEach(s => p.set(s.dataset.k, s.value));
+      p.set("preview","1"); location.search = p.toString();
+    };
+  }
+
+  previewBar();
+  try { window.parent.postMessage({ type:"nm_stimulus_ready", mode:"main", part:S.part }, "*"); } catch(e) {}
+  if (S.part === "2") {
+    const b = q.get("bought");
+    if (["0","1","2","3"].includes(b)) S.bought = Number(b);
+    else { S.bought = rnd(4); mark("error_missing_bought"); }
+    if (!parseOrder(q.get("order"))) mark("error_missing_order");
+    s5();
+  }
+  else s1();
+})();
+</script>
+</body>
+</html>
