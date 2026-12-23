@@ -137,19 +137,19 @@
 (() => {
   "use strict";
 
-  const BUDGET = 400;
+  const BUDGET = 300;
   const MIN_REVIEW_S = 20;
   const MIN_RESULT_S = 10;
   const AGENT_WORK_MS = 8000;
   const HOTELS = [
-    { id:0, name:"Alderwyn Hotel", price:384, reviews:1210, walk:"4 min",  room:"215 sq ft", breakfast:"Not included", sleep:"8.5", color:"#7a4b3a",
-      note:"<b>Closest to downtown</b> of the four; smallest room." },
-    { id:1, name:"Hotel Corvane",  price:379, reviews:980,  walk:"10 min", room:"300 sq ft", breakfast:"Not included", sleep:"8.6", color:"#8b8371",
-      note:"<b>Largest room</b> of the four; a longer walk to downtown." },
-    { id:2, name:"Marenby House",  price:388, reviews:1130, walk:"9 min",  room:"240 sq ft", breakfast:"Included",     sleep:"8.4", color:"#41617a",
+    { id:0, name:"Alderwyn Hotel", price:284, reviews:1210, walk:"4 min",  room:"20 sq m", breakfast:"Not included", sleep:"8.5", color:"#7a4b3a",
+      note:"<b>Closest to the city centre</b> of the four; smallest room." },
+    { id:1, name:"Hotel Corvane",  price:279, reviews:980,  walk:"10 min", room:"28 sq m", breakfast:"Not included", sleep:"8.6", color:"#8b8371",
+      note:"<b>Largest room</b> of the four; a longer walk to the city centre." },
+    { id:2, name:"Marenby House",  price:288, reviews:1130, walk:"9 min",  room:"22 sq m", breakfast:"Included",     sleep:"8.4", color:"#41617a",
       note:"<b>Breakfast included</b>; highest price of the four." },
-    { id:3, name:"The Tilbrook",   price:374, reviews:1040, walk:"15 min", room:"245 sq ft", breakfast:"Not included", sleep:"8.7", color:"#5d6b4a",
-      note:"<b>Highest sleep score</b> of the four; longest walk to downtown." },
+    { id:3, name:"The Tilbrook",   price:274, reviews:1040, walk:"15 min", room:"23 sq m", breakfast:"Not included", sleep:"8.7", color:"#5d6b4a",
+      note:"<b>Highest sleep score</b> of the four; longest walk to the city centre." },
   ];
   const SURVEY_SCORES = [9.1, 8.4, 7.9, 7.2];
 
@@ -195,9 +195,9 @@
         <div class="pimg">${building(h.color)}</div>
         <div class="pname">${h.name}</div>
         <div class="muted" style="font-size:12px">${h.reviews.toLocaleString("en-US")} guest reviews</div>
-        <div class="price">$${h.price}</div>
+        <div class="price">£${h.price}</div>
         <ul class="specs">
-          <li><span>Walk to downtown</span><span>${h.walk}</span></li>
+          <li><span>Walk to city centre</span><span>${h.walk}</span></li>
           <li><span>Room size</span><span>${h.room}</span></li>
           <li><span>Breakfast</span><span>${h.breakfast}</span></li>
           <li><span>Sleep score</span><span>${h.sleep} / 10</span></li>
@@ -216,10 +216,10 @@
       <main>
         <p class="crumb">Hotels › Weekend trips</p>
         <h1>Your booking task</h1>
-        <p class="lede">Book a hotel for a two-night weekend trip to a US city that you have visited before and like. You are traveling alone. <b>You want to sleep well and enjoy the city.</b> The booking is simulated, so no real money will be spent. Please imagine that this is your own trip and your own money.</p>
+        <p class="lede">Book a hotel for a two-night weekend trip to a UK city that you have visited before and like. You are travelling alone. <b>You want to sleep well and enjoy the city.</b> The booking is simulated, so no real money will be spent. Please imagine that this is your own trip and your own money.</p>
         <div class="panel">
           <div class="facts">
-            <div class="fact"><span>Budget for both nights</span><b>up to $${BUDGET}</b></div>
+            <div class="fact"><span>Budget for both nights</span><b>up to £${BUDGET}</b></div>
             <div class="fact"><span>Stay</span><b>Friday to Sunday</b></div>
           </div>
         </div>
@@ -231,19 +231,27 @@
           </div>
           <p class="brief">${brief}</p>
         </div>
-        <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><span><b>Non-refundable.</b> Bookings made in this task cannot be changed or canceled.</span></div>
+        <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><span><b>Non-refundable.</b> Bookings made in this task cannot be changed or cancelled.</span></div>
       </main>
-      ${bar(`<span class="muted">Step 1 of 5</span>`, `<button class="btn" id="go">Start</button>`)}`);
-    $("go").onclick = s2;
+      ${bar(`<span class="muted">Step 1 of 5</span><div class="timer" id="tm"></div>`, `<button class="btn" id="go" disabled>Start</button>`)}`);
+    const go = $("go"), tm = $("tm"), t0 = Date.now(), box = $app.querySelector(".brief");
+    const tick = () => {
+      if (!tm.isConnected) return;
+      if (box.getBoundingClientRect().bottom <= window.innerHeight - 60 || Date.now() - t0 > 45000) { tm.textContent = ""; go.disabled = false; mark("seen_brief"); return; }
+      tm.textContent = "Scroll down to read to the end";
+      setTimeout(tick, 250);
+    };
+    tick();
+    go.onclick = s2;
   }
 
   function s2(){
     mark("S2_shortlist"); S.t.s2 = Date.now();
-    render(`${header("hotels under $400 for two nights")}
+    render(`${header("hotels under £300 for two nights")}
       <main>
         <div class="list-head">
           <div><p class="crumb">Shortlist found by the Booking Agent</p><h1>Compare the four hotels</h1></div>
-          <span class="chip">${icon(16)} 4 results within $${BUDGET}</span>
+          <span class="chip">${icon(16)} 4 results within £${BUDGET}</span>
         </div>
         <p class="muted" style="margin:0 0 12px">Prices are totals for two nights, taxes included. The sleep score comes from guest reviews of quiet and comfort.</p>
         <div class="grid">${cards(false)}</div>
@@ -267,7 +275,7 @@
         <h1>Which of these hotels do you like most?</h1>
         <p class="lede">This question is for our research. <b>It is not a booking.</b></p>
         <fieldset class="fav"><legend class="sr">Which of these hotels do you like most?</legend>
-          ${S.order.map(i => { const h = HOTELS[i]; return `<label><input type="radio" name="fav" value="${h.id}"><span><b>${h.name}</b><small>$${h.price} · ${h.walk} walk to downtown · ${h.room} · breakfast ${h.breakfast.toLowerCase()} · sleep score ${h.sleep}</small></span></label>`; }).join("")}
+          ${S.order.map(i => { const h = HOTELS[i]; return `<label><input type="radio" name="fav" value="${h.id}"><span><b>${h.name}</b><small>£${h.price} · ${h.walk} walk to city centre · ${h.room} · breakfast ${h.breakfast.toLowerCase()} · sleep score ${h.sleep}</small></span></label>`; }).join("")}
         </fieldset>
       </main>
       ${bar(`<span class="muted">Step 2 of 5</span>`, `<button class="btn" id="go" disabled>Continue</button>`)}`);
@@ -277,7 +285,7 @@
 
   function s3self(){
     mark("S3_self_choice");
-    render(`${header("hotels under $400 for two nights")}
+    render(`${header("hotels under £300 for two nights")}
       <main>
         <div class="list-head">
           <div><p class="crumb">Shortlist found by the Booking Agent</p><h1>Make your final choice</h1></div>
@@ -291,7 +299,7 @@
       $app.querySelectorAll("[data-sel]").forEach(x => { const on = Number(x.dataset.sel) === S.selected; x.setAttribute("aria-pressed", on); x.textContent = on ? "Selected ✓" : "Select"; });
       const h = HOTELS[S.selected];
       $("selTxt").innerHTML = `Selected: <b>${h.name}</b>`;
-      $("go").textContent = `Book now · $${h.price}`; $("go").disabled = false;
+      $("go").textContent = `Book now · £${h.price}`; $("go").disabled = false;
     });
     $("go").onclick = () => { S.bought = S.selected; mark("book_self_" + S.bought); s3confirm(); };
   }
@@ -317,7 +325,7 @@
   function s3confirm(){
     mark("S3_confirm");
     const h = HOTELS[S.bought];
-    const who = isSelf() ? `You made the final choice and booked <b>${h.name}</b> for $${h.price}.` : `The Booking Agent made the final choice and booked <b>${h.name}</b> for $${h.price}.`;
+    const who = isSelf() ? `You made the final choice and booked <b>${h.name}</b> for £${h.price}.` : `The Booking Agent made the final choice and booked <b>${h.name}</b> for £${h.price}.`;
     render(`${header()}
       <main>
         <div class="panel">
@@ -325,7 +333,7 @@
           <h1 style="font-size:21px">${who}</h1>
           <div class="order" style="margin-top:12px">
             <div class="pimg">${building(h.color)}</div>
-            <div><div class="pname">${h.name}</div><div class="price" style="font-size:17px">$${h.price}</div></div>
+            <div><div class="pname">${h.name}</div><div class="price" style="font-size:17px">£${h.price}</div></div>
           </div>
           <div class="chosen"><span>Chosen by</span><b>${isSelf() ? "You" : "The Booking Agent, without asking for your approval"}</b></div>
           <div style="margin-top:12px">
